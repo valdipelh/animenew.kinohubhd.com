@@ -1,0 +1,20 @@
+{
+  "name": "AnimeNew.ru - Бесплатный просмотр аниме",
+  "short_name": "AnimeNew",
+  "description": "Смотрите новые аниме бесплатно в высоком качестве с русской озвучкой и субтитрами",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F0F23",
+  "theme_color": "#FF6B6B",
+  "orientation": "portrait-primary",
+  "categories": ["entertainment", "video"],
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

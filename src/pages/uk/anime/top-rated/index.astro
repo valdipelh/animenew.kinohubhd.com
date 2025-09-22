@@ -1,0 +1,151 @@
+---
+import Layout from '../../../../components/Layout.astro';
+import AnimeCard from '../../../../components/AnimeCard.astro';
+import { getAllAnime } from '../../../../utils/anime.js';
+import { getCurrentLanguage, getTranslation } from '../../../../utils/i18n.js';
+
+const currentLang = 'uk';
+const t = (key) => getTranslation(currentLang, key);
+
+// Get all anime and sort by IMDB rating (highest first)
+const allAnime = getAllAnime();
+const topRatedAnime = allAnime
+  .filter(anime => anime.imdb_rating && anime.imdb_rating !== '0')
+  .sort((a, b) => {
+    const ratingA = parseFloat(a.imdb_rating.replace(',', '.'));
+    const ratingB = parseFloat(b.imdb_rating.replace(',', '.'));
+    return ratingB - ratingA;
+  })
+  .slice(0, 50); // Show top 50
+
+const title = `${t('nav_top_rated')} - ${t('site_title')}`;
+const description = `Лучшие аниме по рейтингу IMDB. Топ ${topRatedAnime.length} самых высоко оцененных аниме.`;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": title,
+  "description": description,
+  "url": Astro.url.href,
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": topRatedAnime.length,
+    "itemListElement": topRatedAnime.map((anime, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "item": {
+        "@type": "TVSeries",
+        "name": anime.name,
+        "alternateName": anime.ename,
+        "image": anime.poster,
+        "url": anime.url,
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": anime.imdb_rating.replace(',', '.'),
+          "bestRating": "10",
+          "worstRating": "1"
+        }
+      }
+    }))
+  }
+};
+---
+
+<Layout 
+  title={title}
+  description={description}
+  structuredData={structuredData}
+  lang={currentLang}
+>
+  <div class="container mx-auto px-4 py-8">
+    <!-- Header Section -->
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-white mb-4">{t('nav_top_rated')}</h1>
+      <p class="text-gray-400 text-lg">
+        Лучшие аниме по рейтингу IMDB. Показано {topRatedAnime.length} самых высоко оцененных аниме.
+      </p>
+    </div>
+    
+    <!-- Top 3 Podium -->
+    {topRatedAnime.length >= 3 && (
+      <div class="mb-12">
+        <h2 class="text-2xl font-bold text-white mb-6 text-center">🏆 Топ 3</h2>
+        <div class="flex flex-col md:flex-row items-end justify-center gap-4 mb-8">
+          <!-- 2nd Place -->
+          <div class="order-1 md:order-1 text-center">
+            <div class="relative">
+              <img 
+                src={topRatedAnime[1].poster} 
+                alt={topRatedAnime[1].name}
+                class="w-32 h-48 object-cover rounded-lg shadow-lg mx-auto"
+              />
+              <div class="absolute -top-2 -right-2 bg-gray-400 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg">
+                2
+              </div>
+            </div>
+            <h3 class="text-white font-bold mt-2 text-sm">{topRatedAnime[1].name}</h3>
+            <p class="text-accent font-bold">⭐ {topRatedAnime[1].imdb_rating.replace(',', '.')}</p>
+          </div>
+          
+          <!-- 1st Place -->
+          <div class="order-2 md:order-2 text-center">
+            <div class="relative">
+              <img 
+                src={topRatedAnime[0].poster} 
+                alt={topRatedAnime[0].name}
+                class="w-40 h-60 object-cover rounded-lg shadow-xl mx-auto"
+              />
+              <div class="absolute -top-3 -right-3 bg-accent text-black w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl">
+                1
+              </div>
+              <div class="absolute -top-6 left-1/2 transform -translate-x-1/2">
+                <span class="text-4xl">👑</span>
+              </div>
+            </div>
+            <h3 class="text-white font-bold mt-2">{topRatedAnime[0].name}</h3>
+            <p class="text-accent font-bold text-lg">⭐ {topRatedAnime[0].imdb_rating.replace(',', '.')}</p>
+          </div>
+          
+          <!-- 3rd Place -->
+          <div class="order-3 md:order-3 text-center">
+            <div class="relative">
+              <img 
+                src={topRatedAnime[2].poster} 
+                alt={topRatedAnime[2].name}
+                class="w-28 h-42 object-cover rounded-lg shadow-lg mx-auto"
+              />
+              <div class="absolute -top-2 -right-2 bg-orange-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg">
+                3
+              </div>
+            </div>
+            <h3 class="text-white font-bold mt-2 text-sm">{topRatedAnime[2].name}</h3>
+            <p class="text-accent font-bold">⭐ {topRatedAnime[2].imdb_rating.replace(',', '.')}</p>
+          </div>
+        </div>
+      </div>
+    )}
+    
+    <!-- Full Rankings -->
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-white mb-6">Полный рейтинг</h2>
+    </div>
+    
+    <!-- Anime Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+      {topRatedAnime.map((anime, index) => (
+        <div class="relative">
+          <div class="absolute -top-2 -left-2 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm z-10">
+            {index + 1}
+          </div>
+          <AnimeCard anime={anime} />
+        </div>
+      ))}
+    </div>
+    
+    {topRatedAnime.length === 0 && (
+      <div class="text-center py-12">
+        <p class="text-gray-400 text-lg">Аниме с рейтингами не найдено</p>
+      </div>
+    )}
+  </div>
+</Layout>

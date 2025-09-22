@@ -1,0 +1,29 @@
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://animenew.ru/sitemap.xml
+
+# Crawl-delay for respectful crawling
+Crawl-delay: 1
+
+# Disallow admin areas (if any)
+Disallow: /admin/
+Disallow: /api/
+
+# Allow all anime pages
+Allow: /anime/
+Allow: /kk/anime/
+Allow: /uk/anime/
+Allow: /be/anime/
+
+# Allow search pages
+Allow: /search/
+Allow: /kk/search/
+Allow: /uk/search/
+Allow: /be/search/
+
+# Block common bot traps
+Disallow: /*?*utm_*
+Disallow: /*?*ref=*
+Disallow: /*?*fbclid=*

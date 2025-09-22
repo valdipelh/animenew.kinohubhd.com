@@ -1,0 +1,90 @@
+---
+import { getCurrentLanguage, getTranslation, getLocalizedPath } from '../utils/i18n.js';
+
+export interface Props {
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+}
+
+const { currentPage, totalPages, basePath } = Astro.props;
+const currentLang = getCurrentLanguage(Astro.url);
+const t = (key) => getTranslation(currentLang, key);
+
+const getPageUrl = (page: number) => {
+  return getLocalizedPath(`${basePath}/page/${page}/`, currentLang);
+};
+
+const getVisiblePages = () => {
+  const delta = 2;
+  const range = [];
+  const rangeWithDots = [];
+  
+  for (let i = Math.max(2, currentPage - delta); i <= Math.min(totalPages - 1, currentPage + delta); i++) {
+    range.push(i);
+  }
+  
+  if (currentPage - delta > 2) {
+    rangeWithDots.push(1, '...');
+  } else {
+    rangeWithDots.push(1);
+  }
+  
+  rangeWithDots.push(...range);
+  
+  if (currentPage + delta < totalPages - 1) {
+    rangeWithDots.push('...', totalPages);
+  } else if (totalPages > 1) {
+    rangeWithDots.push(totalPages);
+  }
+  
+  return rangeWithDots;
+};
+
+const visiblePages = getVisiblePages();
+---
+
+{totalPages > 1 && (
+  <nav class="flex items-center justify-center space-x-2 mt-12" aria-label="Pagination">
+    {currentPage > 1 && (
+      <a 
+        href={getPageUrl(currentPage - 1)}
+        class="px-4 py-2 text-sm font-medium text-gray-300 bg-dark-light border border-gray-600 rounded-lg hover:bg-gray-700 hover:text-white transition-colors"
+      >
+        ← {t('prev_page')}
+      </a>
+    )}
+    
+    <div class="flex space-x-1">
+      {visiblePages.map((page) => (
+        page === '...' ? (
+          <span class="px-3 py-2 text-gray-500">...</span>
+        ) : (
+          <a 
+            href={getPageUrl(Number(page))}
+            class={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+              Number(page) === currentPage
+                ? 'bg-primary text-white'
+                : 'text-gray-300 bg-dark-light border border-gray-600 hover:bg-gray-700 hover:text-white'
+            }`}
+          >
+            {page}
+          </a>
+        )
+      ))}
+    </div>
+    
+    {currentPage < totalPages && (
+      <a 
+        href={getPageUrl(currentPage + 1)}
+        class="px-4 py-2 text-sm font-medium text-gray-300 bg-dark-light border border-gray-600 rounded-lg hover:bg-gray-700 hover:text-white transition-colors"
+      >
+        {t('next_page')} →
+      </a>
+    )}
+  </nav>
+)}
+
+<div class="text-center mt-4 text-gray-500 text-sm">
+  {t('page')} {currentPage} {t('of')} {totalPages}
+</div>

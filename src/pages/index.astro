@@ -1,0 +1,122 @@
+---
+import Layout from '../components/Layout.astro';
+import AnimeCard from '../components/AnimeCard.astro';
+import { getFeaturedAnime } from '../utils/anime.js';
+import { getCurrentLanguage, getTranslation, getLocalizedPath } from '../utils/i18n.js';
+
+const currentLang = getCurrentLanguage(Astro.url);
+const t = (key) => getTranslation(currentLang, key);
+
+const featuredAnime = getFeaturedAnime();
+const heroAnime = featuredAnime[0];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": t('site_title'),
+  "description": t('site_description'),
+  "url": Astro.site,
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": `${Astro.site}search?q={search_term_string}`
+    },
+    "query-input": "required name=search_term_string"
+  }
+};
+---
+
+<Layout 
+  title={t('site_title')}
+  description={t('site_description')}
+  keywords={t('keywords')}
+  structuredData={structuredData}
+  lang={currentLang}
+>
+  <!-- Hero Section -->
+  <section class="relative h-[70vh] flex items-center justify-center overflow-hidden">
+    <img 
+      src={heroAnime.backdrop} 
+      alt={heroAnime.name}
+      class="absolute inset-0 w-full h-full object-cover opacity-30"
+    />
+    <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+    
+    <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
+      <h1 class="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        AnimeNew.ru
+      </h1>
+      <p class="text-xl md:text-2xl text-gray-300 mb-8">
+        {t('site_description')}
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a 
+          href={getLocalizedPath('/anime/', currentLang)}
+          class="bg-primary hover:bg-purple-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-colors inline-flex items-center justify-center space-x-2"
+        >
+          <span>{t('all_anime')}</span>
+        </a>
+        <a 
+          href={getLocalizedPath(heroAnime.url, currentLang)}
+          class="bg-transparent border-2 border-white hover:bg-white hover:text-dark text-white px-8 py-4 rounded-lg text-lg font-semibold transition-all inline-flex items-center justify-center space-x-2"
+        >
+          <span>{t('watch_now')}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Anime Section -->
+  <section class="container mx-auto px-4 py-16">
+    <div class="flex items-center justify-between mb-8">
+      <h2 class="text-3xl font-bold text-white">{t('featured_anime')}</h2>
+      <a 
+        href={getLocalizedPath('/anime/', currentLang)}
+        class="text-primary hover:text-purple-400 transition-colors font-semibold"
+      >
+        {t('all_anime')} →
+      </a>
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+      {featuredAnime.map((anime) => (
+        <AnimeCard anime={anime} />
+      ))}
+    </div>
+  </section>
+
+  <!-- Latest Anime Section -->
+  <section class="bg-dark-light py-16">
+    <div class="container mx-auto px-4">
+      <h2 class="text-3xl font-bold text-white mb-8 text-center">Новинки аниме</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        {featuredAnime.slice(0, 12).map((anime) => (
+          <div class="group cursor-pointer">
+            <div class="relative overflow-hidden rounded-lg">
+              <img 
+                src={anime.poster} 
+                alt={anime.name}
+                class="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-110"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                <span class="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-lg font-semibold">{t('watch_now')}</span>
+              </div>
+            </div>
+            <h3 class="text-sm font-medium text-white mt-2 line-clamp-2">{anime.name}</h3>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

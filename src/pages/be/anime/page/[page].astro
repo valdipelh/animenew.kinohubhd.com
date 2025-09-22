@@ -1,0 +1,81 @@
+---
+import Layout from '../../../../components/Layout.astro';
+import AnimeCard from '../../../../components/AnimeCard.astro';
+import Pagination from '../../../../components/Pagination.astro';
+import { getAnimePage, ITEMS_PER_PAGE } from '../../../../utils/anime.js';
+import { getCurrentLanguage, getTranslation } from '../../../../utils/i18n.js';
+
+export async function getStaticPaths() {
+  const totalAnime = (await import('../../../../data/anime.json')).default.length;
+  const totalPages = Math.ceil(totalAnime / ITEMS_PER_PAGE);
+  
+  return Array.from({ length: totalPages }, (_, i) => ({
+    params: { page: String(i + 1) }
+  }));
+}
+
+const { page } = Astro.params;
+const currentPage = parseInt(page!) || 1;
+const currentLang = 'be';
+const t = (key) => getTranslation(currentLang, key);
+
+const animeData = getAnimePage(currentPage);
+
+const title = t('anime_list_title').replace('{page}', String(currentPage));
+const description = t('anime_list_description')
+  .replace('{page}', String(currentPage))
+  .replace('{total}', String(animeData.totalPages));
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": title,
+  "description": description,
+  "url": Astro.url.href,
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": animeData.totalItems,
+    "itemListElement": animeData.items.map((anime, index) => ({
+      "@type": "ListItem",
+      "position": (currentPage - 1) * ITEMS_PER_PAGE + index + 1,
+      "item": {
+        "@type": "TVSeries",
+        "name": anime.name,
+        "alternateName": anime.ename,
+        "image": anime.poster,
+        "url": anime.url
+      }
+    }))
+  }
+};
+---
+
+<Layout 
+  title={title}
+  description={description}
+  structuredData={structuredData}
+  lang={currentLang}
+>
+  <div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold text-white mb-4">{t('all_anime')}</h1>
+      <p class="text-gray-400 text-lg">
+        {description}
+      </p>
+    </div>
+    
+    <!-- Anime Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 mb-12">
+      {animeData.items.map((anime) => (
+        <AnimeCard anime={anime} />
+      ))}
+    </div>
+    
+    <!-- Pagination -->
+    <Pagination 
+      currentPage={animeData.currentPage}
+      totalPages={animeData.totalPages}
+      basePath="/be/anime"
+    />
+  </div>
+</Layout>

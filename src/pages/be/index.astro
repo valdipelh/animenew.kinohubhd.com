@@ -1,0 +1,81 @@
+---
+import Layout from '../../components/Layout.astro';
+import AnimeCard from '../../components/AnimeCard.astro';
+import { getFeaturedAnime } from '../../utils/anime.js';
+import { getCurrentLanguage, getTranslation, getLocalizedPath } from '../../utils/i18n.js';
+
+const currentLang = 'be';
+const t = (key) => getTranslation(currentLang, key);
+
+const featuredAnime = getFeaturedAnime();
+const heroAnime = featuredAnime[0];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": t('site_title'),
+  "description": t('site_description'),
+  "url": Astro.site,
+  "inLanguage": "be"
+};
+---
+
+<Layout 
+  title={t('site_title')}
+  description={t('site_description')}
+  keywords={t('keywords')}
+  structuredData={structuredData}
+  lang={currentLang}
+>
+  <!-- Hero Section -->
+  <section class="relative h-[70vh] flex items-center justify-center overflow-hidden">
+    <img 
+      src={heroAnime.backdrop} 
+      alt={heroAnime.ru_title}
+      class="absolute inset-0 w-full h-full object-cover opacity-30"
+    />
+    <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+    
+    <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
+      <h1 class="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        AnimeNew.ru
+      </h1>
+      <p class="text-xl md:text-2xl text-gray-300 mb-8">
+        {t('site_description')}
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a 
+          href={getLocalizedPath('/anime/', currentLang)}
+          class="bg-primary hover:bg-purple-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-colors inline-flex items-center justify-center space-x-2"
+        >
+          <span>{t('all_anime')}</span>
+        </a>
+        <a 
+          href={getLocalizedPath(heroAnime.url, currentLang)}
+          class="bg-transparent border-2 border-white hover:bg-white hover:text-dark text-white px-8 py-4 rounded-lg text-lg font-semibold transition-all inline-flex items-center justify-center space-x-2"
+        >
+          <span>{t('watch_now')}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Anime Section -->
+  <section class="container mx-auto px-4 py-16">
+    <div class="flex items-center justify-between mb-8">
+      <h2 class="text-3xl font-bold text-white">{t('featured_anime')}</h2>
+      <a 
+        href={getLocalizedPath('/anime/', currentLang)}
+        class="text-primary hover:text-purple-400 transition-colors font-semibold"
+      >
+        {t('all_anime')} →
+      </a>
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+      {featuredAnime.map((anime) => (
+        <AnimeCard anime={anime} />
+      ))}
+    </div>
+  </section>
+</Layout>

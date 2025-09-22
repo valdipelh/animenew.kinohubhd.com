@@ -1,0 +1,48 @@
+---
+import { getCurrentLanguage, getTranslation, getLocalizedPath } from '../utils/i18n.js';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+const currentLang = getCurrentLanguage(Astro.url);
+const t = (key) => getTranslation(currentLang, key);
+---
+
+<header class="bg-dark-light border-b border-gray-700">
+    <nav class="container mx-auto px-4 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <a href={getLocalizedPath('/', currentLang)} class="text-2xl font-bold text-primary hover:text-purple-400 transition-colors">
+                    AnimeNew.ru
+                </a>
+                <div class="hidden md:flex space-x-6">
+                    <a href={getLocalizedPath('/', currentLang)} class="text-gray-300 hover:text-white transition-colors">
+                        {t('nav_home')}
+                    </a>
+                    <a href={getLocalizedPath('/anime/', currentLang)} class="text-gray-300 hover:text-white transition-colors">
+                        {t('nav_anime')}
+                    </a>
+                    <a href={getLocalizedPath('/anime/top-rated/', currentLang)} class="text-gray-300 hover:text-white transition-colors">
+                        {t('nav_top_rated')}
+                    </a>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <LanguageSwitcher />
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div class="md:hidden mt-4 pt-4 border-t border-gray-700">
+            <div class="flex flex-col space-y-2">
+                <a href={getLocalizedPath('/', currentLang)} class="text-gray-300 hover:text-white transition-colors py-2">
+                    {t('nav_home')}
+                </a>
+                <a href={getLocalizedPath('/anime/', currentLang)} class="text-gray-300 hover:text-white transition-colors py-2">
+                    {t('nav_anime')}
+                </a>
+                <a href={getLocalizedPath('/anime/top-rated/', currentLang)} class="text-gray-300 hover:text-white transition-colors py-2">
+                    {t('nav_top_rated')}
+                </a>
+            </div>
+        </div>
+    </nav>

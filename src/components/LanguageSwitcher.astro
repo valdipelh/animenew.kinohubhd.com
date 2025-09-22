@@ -1,0 +1,62 @@
+---
+import { getCurrentLanguage, supportedLanguages, languageNames, getLocalizedPath, removeLanguageFromPath } from '../utils/i18n.js';
+
+const currentLang = getCurrentLanguage(Astro.url);
+const currentPath = removeLanguageFromPath(Astro.url.pathname);
+---
+
+<div class="relative" id="language-switcher">
+    <button 
+        class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-gray-700"
+        onclick="toggleLanguageMenu()"
+    >
+        <span>{languageNames[currentLang]}</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"></path>
+        </svg>
+    </button>
+    
+    <div 
+        id="language-menu" 
+        class="absolute right-0 mt-2 w-40 bg-dark-light border border-gray-700 rounded-lg shadow-lg opacity-0 invisible transition-all duration-200 z-50"
+    >
+        {supportedLanguages.map(lang => (
+            <a 
+                href={getLocalizedPath(currentPath, lang)}
+                class={`block px-4 py-2 text-sm transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                    lang === currentLang 
+                        ? 'bg-primary text-white' 
+                        : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                }`}
+            >
+                {languageNames[lang]}
+            </a>
+        ))}
+    </div>
+</div>
+
+<script is:inline>
+    function toggleLanguageMenu() {
+        const menu = document.getElementById('language-menu');
+        const isVisible = menu.classList.contains('opacity-100');
+        
+        if (isVisible) {
+            menu.classList.remove('opacity-100', 'visible');
+            menu.classList.add('opacity-0', 'invisible');
+        } else {
+            menu.classList.remove('opacity-0', 'invisible');
+            menu.classList.add('opacity-100', 'visible');
+        }
+    }
+    
+    // Close menu when clicking outside
+    document.addEventListener('click', function(event) {
+        const switcher = document.getElementById('language-switcher');
+        const menu = document.getElementById('language-menu');
+        
+        if (switcher && !switcher.contains(event.target)) {
+            menu.classList.remove('opacity-100', 'visible');
+            menu.classList.add('opacity-0', 'invisible');
+        }
+    });
+</script>

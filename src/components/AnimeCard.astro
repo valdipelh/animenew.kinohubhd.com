@@ -1,0 +1,63 @@
+---
+import { getCurrentLanguage, getTranslation, getLocalizedPath } from '../utils/i18n.js';
+
+export interface Props {
+  anime: any;
+}
+
+const { anime } = Astro.props;
+const currentLang = getCurrentLanguage(Astro.url);
+const t = (key) => getTranslation(currentLang, key);
+---
+
+<div class="bg-dark-light rounded-lg overflow-hidden shadow-lg transition-all duration-300 hover:shadow-2xl hover:scale-105 group">
+    <div class="relative">
+        <img 
+            src={anime.poster} 
+            alt={anime.name}
+            class="w-full h-80 object-cover transition-transform duration-300 group-hover:scale-110"
+            loading="lazy"
+        />
+        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300"></div>
+        <div class="absolute top-2 right-2 bg-accent text-black px-2 py-1 rounded text-sm font-bold">
+            ⭐ {(anime.imdb_rating ?? '0').replace(',', '.')}
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <a 
+                href={getLocalizedPath(anime.url, currentLang)}
+                class="bg-primary hover:bg-purple-600 text-white px-4 py-2 rounded-lg inline-flex items-center space-x-2 transition-colors"
+            >
+                <span>{t('watch_now')}</span>
+            </a>
+        </div>
+    </div>
+    
+    <div class="p-4">
+        <h3 class="font-bold text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+            <a href={getLocalizedPath(anime.url, currentLang)}>
+                {anime.name}
+            </a>
+        </h3>
+        <p class="text-gray-400 text-sm mb-2">{anime.ename}</p>
+        <div class="flex items-center justify-between text-sm text-gray-500">
+            <span>ID: {anime.id}</span>
+            <div class="flex space-x-2">
+                <span class="bg-gray-700 px-2 py-1 rounded text-xs">
+                    IMDB {(anime.imdb_rating ?? '0').replace(',', '.')}
+                </span>
+                <span class="bg-gray-700 px-2 py-1 rounded text-xs">
+                    КП {(anime.kp_rating ?? '0').replace(',', '.')}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
